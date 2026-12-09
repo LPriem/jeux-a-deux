@@ -1,1 +1,40 @@
-<!doctype html><meta charset=utf-8><title>Bientot</title><h1>Le Rafiot arrive bientot</h1>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7cc8f7">
+<title>Jeux à deux</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b1d3a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(#7cc8f7,#ffd6e8);font:700 16px/1.45 Nunito,sans-serif;color:var(--ink);display:flex;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 18px 30px}
+main{width:100%;max-width:440px;display:flex;flex-direction:column;gap:16px}
+h1{font-family:"Lilita One";font-weight:400;font-size:46px;margin:10px 0 0;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 var(--ink);text-align:center}
+p.sub{text-align:center;margin:0 0 6px}
+a.game{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink);background:#fff8ec;border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:16px}
+a.game:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+a.game svg{width:84px;height:84px;flex:none}
+a.game h2{font-family:"Lilita One";font-weight:400;font-size:28px;margin:0}
+a.game span{font-size:14px;opacity:.8}
+a.game.soon{opacity:.6;pointer-events:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>Jeux à deux</h1>
+  <p class="sub">Chacun son téléphone, une seule partie.</p>
+  <a class="game" href="rafiot/">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#2b1d3a" stroke-width="4" stroke-linejoin="round"><ellipse cx="50" cy="36" rx="30" ry="26" fill="#ffcf3f"/><path d="M36 12 Q30 36 36 60 L44 62 Q38 36 44 10Z M58 10 Q64 36 58 62 L66 60 Q72 36 66 12Z" fill="#ff7a59" stroke-width="0"/><ellipse cx="50" cy="36" rx="30" ry="26" fill="none"/><path d="M18 66 H82 Q78 88 62 90 H38 Q22 88 18 66Z" fill="#b5733f"/></g></svg>
+    <div><h2>Le Rafiot</h2><span>Aventure en coop sur plusieurs soirées : l'un pilote, l'autre répare.</span></div>
+  </a>
+  <a class="game soon" href="potion/" id="potion">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#2b1d3a" stroke-width="4" stroke-linejoin="round"><path d="M22 44 Q22 86 50 86 Q78 86 78 44Z" fill="#5a4a78"/><ellipse cx="50" cy="44" rx="30" ry="9" fill="#7dffb0"/><circle cx="40" cy="30" r="6" fill="#7dffb0"/><circle cx="58" cy="22" r="4" fill="#7dffb0"/></g></svg>
+    <div><h2>La Potion qui Vole</h2><span>Bientôt : parties de 5 minutes, ingrédients lancés d'un téléphone à l'autre.</span></div>
+  </a>
+</main>
+</body>
+</html>
