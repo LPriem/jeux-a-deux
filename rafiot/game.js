@@ -517,7 +517,7 @@ function shopNotice() {
 }
 setInterval(() => { if (G.phase && G.phase.name === 'atelier') shopNotice(); }, 300);
 
-if (isLocal) window.__G = G;
+if (isLocal || new URLSearchParams(location.search).has('t')) window.__G = G;
 initHome();
 const qc = new URLSearchParams(location.search).get('code');
 if (qc && store('rafiot.name') && store('rafiot.code') === qc.toUpperCase()) go(qc.toUpperCase(), false);
