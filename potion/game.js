@@ -1,5 +1,5 @@
-import { createNet, deviceId, store, makeCode, unlockAudio, sfx, buzz, isLocal } from '../net.js?v=1796855286';
-import * as A from './art.js?v=1796855286';
+import { createNet, deviceId, store, makeCode, unlockAudio, sfx, buzz, isLocal } from '../net.js?v=1796857593';
+import * as A from './art.js?v=1796857593';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -1,7 +1,7 @@
-import { createNet, deviceId, store, makeCode, unlockAudio, sfx, isLocal } from '../net.js?v=1796855286';
-import * as D from './data.js?v=1796855286';
-import { Crossing } from './crossing.js?v=1796855286';
-import { islandSVG, logoShipSVG, ROLE_ICON } from './art.js?v=1796855286';
+import { createNet, deviceId, store, makeCode, unlockAudio, sfx, isLocal } from '../net.js?v=1796857593';
+import * as D from './data.js?v=1796857593';
+import { Crossing } from './crossing.js?v=1796857593';
+import { islandSVG, logoShipSVG, ROLE_ICON } from './art.js?v=1796857593';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -243,11 +243,12 @@ function renderBrief() {
   show('s-brief');
   const r = roleOf(G.slot), leg = D.LEGS[G.save.step];
   const isl = D.ISLANDS[G.save.step];
-  const dest = leg.boss ? 'Le passage du Grand Goéland' : isl.name;
+  const dest = leg.boss ? 'Le détroit du Grand Goéland' : isl.name;
   const howto = D.HOWTO[r].slice();
   if (G.save.modules?.canon) howto.push(r === 'b' ? 'Bouton « Feu ! » : tire les boulets que le Mécano charge.' : 'Glisse un boulet rose de la pile jusqu’au canon pour l’envoyer au Barreur.');
   if (G.save.modules?.pompe && r === 'm') howto.push('Tapote la pompe pour vider l’eau.');
   if (G.save.modules?.voile && r === 'b') howto.push('Bouton « Turbo » : 3 secondes d’accélération.');
+  if (!leg.boss && leg.events && leg.events.length) howto.push('Péripéties prévues : ' + [...new Set(leg.events.map(e => D.EVENT_NAMES[e.type].replace(' !', '').toLowerCase()))].join(', ') + '.');
   howto.push('La cloche : si vous la sonnez tous les deux, vous échangez vos postes.');
   $('#brief').innerHTML = `
     <div class="card brief">
@@ -314,14 +315,14 @@ function renderCrash() {
   if (ph.lostP) chips.push({ t: `${D.PASSENGERS[ph.lostP].name} reste sur place`, good: false });
   chips.push({ t: 'Coque rafistolée à 50 %', good: false });
   const txt = ph.boss ? D.BOSS_CRASH : D.CRASHES[ph.txt || 0];
-  renderStory('CRASH !', `<p>${txt}</p>${ph.boss ? '' : '<p class="muted">Bonne nouvelle : vous vous êtes écrasés pile sur l’île suivante.</p>'}`, islandSVG('crash', ['#ffadad', '#ffd6a5']), 'On repart', chips);
+  renderStory('NAUFRAGE !', `<p>${txt}</p>${ph.boss ? '' : '<p class="muted">Bonne nouvelle : le courant vous a échoués pile sur l’île suivante.</p>'}`, islandSVG('crash', ['#ffadad', '#ffd6a5']), 'On repart', chips);
 }
 
 function renderAtelier() {
   show('s-atelier');
   const s = G.save;
   const leg = D.LEGS[s.step];
-  const next = leg.boss ? 'Le passage du Grand Goéland' : D.ISLANDS[s.step].name;
+  const next = leg.boss ? 'Le détroit du Grand Goéland' : D.ISLANDS[s.step].name;
   const mods = s.modules || {};
   const myV = G.shop['s' + G.slot], thV = G.shop['s' + other()];
   const pax = Object.keys(s.passengers || {});

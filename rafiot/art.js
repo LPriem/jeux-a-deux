@@ -285,6 +285,97 @@ export function drawLeak(c, x, y, s, side, t, prog) {
   c.restore();
 }
 
+export function drawInteriorDecor(c, W, H) {
+  // cordages, poulies, carte et casseroles
+  c.save();
+  c.strokeStyle = '#c9a66b'; c.lineWidth = 4;
+  c.beginPath(); c.moveTo(W * 0.38, H * 0.155); c.quadraticCurveTo(W * 0.45, H * 0.26, W * 0.62, H * 0.155); c.stroke();
+  c.beginPath(); c.moveTo(W * 0.06, H * 0.155); c.quadraticCurveTo(W * 0.11, H * 0.22, W * 0.24, H * 0.155); c.stroke();
+  // carte au mur
+  c.save(); c.translate(W * 0.5, H * 0.33); c.rotate(-0.05);
+  c.fillStyle = '#f3e3b8'; c.fillRect(-W * 0.08, -H * 0.035, W * 0.16, H * 0.07);
+  c.strokeStyle = INK; c.lineWidth = 2.5; c.strokeRect(-W * 0.08, -H * 0.035, W * 0.16, H * 0.07);
+  c.strokeStyle = '#c0392b'; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(-W * 0.06, H * 0.02); c.quadraticCurveTo(0, -H * 0.03, W * 0.05, H * 0.01); c.stroke(); c.setLineDash([]);
+  c.fillStyle = '#c0392b'; c.font = `bold ${Math.round(W * 0.03)}px Nunito, sans-serif`; c.textAlign = 'center'; c.fillText('X', W * 0.055, H * 0.02);
+  c.restore();
+  // casseroles suspendues
+  for (const [k, r] of [[0.62, 0.032], [0.68, 0.024]]) {
+    c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(W * k, H * 0.155); c.lineTo(W * k, H * 0.2); c.stroke();
+    c.beginPath(); c.arc(W * k, H * 0.2 + W * r, W * r, 0, 7); c.fillStyle = '#9aa0b5'; c.fill(); c.lineWidth = 2.5; c.stroke();
+  }
+  // caisses empilées
+  for (const [x, y, w] of [[0.83, 0.83, 0.09], [0.86, 0.76, 0.07]]) {
+    c.fillStyle = '#b07a42'; c.fillRect(W * x - W * w / 2, H * y - W * w / 2, W * w, W * w);
+    c.strokeStyle = INK; c.lineWidth = 2.5; c.strokeRect(W * x - W * w / 2, H * y - W * w / 2, W * w, W * w);
+    c.strokeStyle = '#7a4c30'; c.beginPath(); c.moveTo(W * x - W * w / 2, H * y - W * w / 2); c.lineTo(W * x + W * w / 2, H * y + W * w / 2); c.stroke();
+  }
+  c.restore();
+}
+
+export function drawPorthole(c, x, y, r, t, under) {
+  c.save(); c.translate(x, y);
+  c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = '#c9a24a'; c.fill(); stroke(c, 3);
+  c.beginPath(); c.arc(0, 0, r * 0.75, 0, 7); c.save(); c.clip();
+  const g = c.createLinearGradient(0, -r, 0, r);
+  if (under) { g.addColorStop(0, '#1b5f9e'); g.addColorStop(1, '#0d3563'); }
+  else { g.addColorStop(0, '#9fdcff'); g.addColorStop(0.5, '#9fdcff'); g.addColorStop(0.5, '#2a9fd8'); g.addColorStop(1, '#1b6fae'); }
+  c.fillStyle = g; c.fillRect(-r, -r, r * 2, r * 2);
+  const wy = under ? -r : Math.sin(t * 2) * r * 0.25;
+  if (!under) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); for (let i = -r; i <= r; i += 4) c.lineTo(i, wy + Math.sin(i * 0.3 + t * 5) * 2); c.stroke(); }
+  c.fillStyle = 'rgba(255,255,255,0.6)';
+  for (let i = 0; i < 3; i++) { const by = ((t * 0.6 + i * 0.33) % 1) * r * 1.6 - r * 0.8; c.beginPath(); c.arc(Math.sin(i * 2 + t) * r * 0.3, -by, 2.5, 0, 7); c.fill(); }
+  c.restore();
+  c.beginPath(); c.arc(0, 0, r * 0.75, 0, 7); stroke(c, 2.5);
+  c.restore();
+}
+
+export function drawLantern(c, x, y, s, t, level, fog, act) {
+  const sw = Math.sin(t * 1.6) * 0.12;
+  c.save(); c.translate(x, y - s * 0.9); c.rotate(sw);
+  c.strokeStyle = INK; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, -s * 0.4); c.lineTo(0, s * 0.5); c.stroke();
+  c.translate(0, s * 0.9);
+  if (level > 0.02) {
+    const gr = c.createRadialGradient(0, 0, 0, 0, 0, s * (1.2 + level * 2.4));
+    gr.addColorStop(0, `rgba(255,220,120,${0.25 + level * 0.35})`); gr.addColorStop(1, 'rgba(255,220,120,0)');
+    c.fillStyle = gr; c.beginPath(); c.arc(0, 0, s * (1.2 + level * 2.4), 0, 7); c.fill();
+  }
+  c.fillStyle = '#5b5b6b'; c.beginPath(); c.moveTo(-s * 0.3, -s * 0.4); c.lineTo(s * 0.3, -s * 0.4); c.lineTo(s * 0.2, -s * 0.55); c.lineTo(-s * 0.2, -s * 0.55); c.closePath(); c.fill(); stroke(c, 2.5);
+  c.beginPath(); c.roundRect(-s * 0.28, -s * 0.4, s * 0.56, s * 0.75, 6);
+  c.fillStyle = `rgb(${120 + level * 135},${90 + level * 130},${60 + level * 40})`; c.fill(); stroke(c, 3);
+  c.beginPath(); c.ellipse(0, 0, s * 0.1, s * 0.18 * (0.5 + level), 0, 0, 7); c.fillStyle = level > 0.05 ? '#fff6b0' : '#555'; c.fill();
+  c.fillStyle = '#5b5b6b'; c.fillRect(-s * 0.3, s * 0.35, s * 0.6, s * 0.1);
+  c.restore();
+  // jauge + consigne
+  c.save();
+  c.beginPath(); c.arc(x, y, s * 0.9, Math.PI * 0.8, Math.PI * 0.8 + Math.PI * 1.4); c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 6; c.stroke();
+  c.beginPath(); c.arc(x, y, s * 0.9, Math.PI * 0.8, Math.PI * 0.8 + Math.PI * 1.4 * level); c.strokeStyle = level > 0.5 ? '#ffd23f' : level > 0.25 ? '#ff9f1c' : '#ff5d5d'; c.lineWidth = 5; c.stroke();
+  if (fog) {
+    const a = 0.6 + Math.sin(t * 8) * 0.4;
+    c.globalAlpha = a; c.font = `800 ${Math.round(s * 0.42)}px Nunito, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 4;
+    const tx = x - s * 0.6, ty = y + s * 1.25;
+    c.strokeText('BROUILLARD ! Tapote la lanterne', tx, ty); c.fillText('BROUILLARD ! Tapote la lanterne', tx, ty);
+  }
+  c.restore();
+}
+
+export function drawTentacleIn(c, x, y, s, t, hp) {
+  c.save(); c.translate(x, y);
+  c.fillStyle = '#1a0f0a'; c.beginPath(); c.ellipse(0, s * 0.25, s * 0.45, s * 0.14, 0, 0, 7); c.fill();
+  const sw = Math.sin(t * 5) * s * 0.25, h = s * 1.4;
+  c.beginPath(); c.moveTo(-s * 0.25, s * 0.25);
+  c.bezierCurveTo(-s * 0.3, -h * 0.3, sw - s * 0.15, -h * 0.6, sw + s * 0.1, -h * 0.85);
+  c.quadraticCurveTo(sw + s * 0.3, -h * 0.75, sw + s * 0.12, -h * 0.55);
+  c.bezierCurveTo(s * 0.1, -h * 0.3, s * 0.2, 0, s * 0.22, s * 0.25); c.closePath();
+  c.fillStyle = '#9b4fd1'; c.fill(); stroke(c, 3);
+  c.fillStyle = '#e8c6ff';
+  for (let i = 1; i < 6; i++) { const k = i / 6; c.beginPath(); c.arc(sw * k * k + s * 0.05, s * 0.2 - h * k * 0.9, s * 0.06 * (1 - k * 0.5), 0, 7); c.fill(); }
+  c.font = `800 ${Math.round(s * 0.26)}px Nunito, sans-serif`; c.textAlign = 'center';
+  c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 4;
+  const lbl = 'TAPOTE ! ' + hp;
+  c.strokeText(lbl, sw, -h * 0.95); c.fillText(lbl, sw, -h * 0.95);
+  c.restore();
+}
+
 export function drawBarrel(c, x, y, s) {
   c.save(); c.translate(x, y);
   c.beginPath(); c.ellipse(0, 0, s * 0.36, s * 0.45, 0, 0, 7); c.fillStyle = '#9c6236'; c.fill();
@@ -346,13 +437,15 @@ export function drawWheel(c, x, y, r, t, speed, nap, hunger) {
   c.restore();
 }
 
-export function drawSack(c, x, y, s) {
+export function drawSack(c, x, y, s, seeds, max) {
   c.save(); c.translate(x, y);
   c.beginPath(); c.moveTo(-s * 0.4, s * 0.45); c.quadraticCurveTo(-s * 0.55, -s * 0.1, -s * 0.25, -s * 0.35); c.lineTo(s * 0.25, -s * 0.35); c.quadraticCurveTo(s * 0.55, -s * 0.1, s * 0.4, s * 0.45); c.closePath();
-  c.fillStyle = '#d8c08e'; c.fill(); stroke(c, 3);
+  c.fillStyle = seeds > 0 ? '#d8c08e' : '#a8987a'; c.fill(); stroke(c, 3);
   c.fillStyle = '#6b4f2a';
-  for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse(-s * 0.2 + (i % 3) * s * 0.2, -s * 0.38 - Math.floor(i / 3) * s * 0.06, s * 0.05, s * 0.035, i, 0, 7); c.fill(); }
-  c.fillStyle = INK; c.font = `bold ${Math.round(s * 0.17)}px Nunito, sans-serif`; c.textAlign = 'center'; c.fillText('GRAINES', 0, s * 0.15);
+  const n = Math.min(6, seeds == null ? 6 : Math.ceil(seeds / 2));
+  for (let i = 0; i < n; i++) { c.beginPath(); c.ellipse(-s * 0.2 + (i % 3) * s * 0.2, -s * 0.38 - Math.floor(i / 3) * s * 0.06, s * 0.05, s * 0.035, i, 0, 7); c.fill(); }
+  c.fillStyle = INK; c.font = `bold ${Math.round(s * 0.17)}px Nunito, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(seeds == null ? 'GRAINES' : seeds > 0 ? `${seeds} graines` : 'VIDE !', 0, s * 0.12);
   c.restore();
 }
 
@@ -415,8 +508,11 @@ const S = (inner, sky) => `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2
 <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
 <rect width="320" height="180" fill="url(#sk)"/>
 <g fill="#fff" opacity=".85"><ellipse cx="50" cy="40" rx="34" ry="12"/><ellipse cx="70" cy="32" rx="20" ry="12"/><ellipse cx="260" cy="28" rx="30" ry="10"/><ellipse cx="245" cy="22" rx="16" ry="10"/></g>
-<path d="M40 128 Q80 92 160 96 Q250 92 285 128 Q250 150 160 154 Q70 152 40 128Z" fill="#7bc96f" stroke="#2b1d3a" stroke-width="4"/>
-<path d="M60 134 Q110 170 160 172 Q215 170 266 134 Q220 150 160 154 Q100 152 60 134Z" fill="#9a8aa6" stroke="#2b1d3a" stroke-width="4"/>
+<rect y="120" width="320" height="60" fill="#2a9fd8"/>
+<path d="M0 128 Q20 122 40 128 T80 128 T120 128 T160 128 T200 128 T240 128 T280 128 T320 128" stroke="#bfefff" stroke-width="3" fill="none"/>
+<path d="M10 160 q8 -5 16 0 M70 150 q8 -5 16 0 M250 162 q8 -5 16 0 M290 148 q8 -5 16 0" stroke="#bfefff" stroke-width="2.5" fill="none"/>
+<path d="M30 132 Q80 100 160 100 Q250 98 292 132 Q250 152 160 154 Q70 152 30 132Z" fill="#f2dc9b" stroke="#2b1d3a" stroke-width="4"/>
+<path d="M56 126 Q100 96 160 98 Q230 96 268 126 Q225 138 160 140 Q95 138 56 126Z" fill="#7bc96f" stroke="#2b1d3a" stroke-width="3.5"/>
 ${inner}</svg>`;
 
 const SCENES = {
@@ -425,10 +521,10 @@ const SCENES = {
   pirates: `<path d="M98 104 L222 104 L208 124 L112 124Z" fill="#7a4521" stroke="#2b1d3a" stroke-width="4"/><path d="M160 104 V40" stroke="#2b1d3a" stroke-width="5"/><path d="M162 44 Q200 56 162 92Z" fill="#fff" stroke="#2b1d3a" stroke-width="3.5"/><path d="M158 44 L128 50 L158 58Z" fill="#3b2d4a" stroke="#2b1d3a" stroke-width="3"/><g transform="translate(176 66)"><path d="M-6 -8 Q0 -16 6 -8 L3 8 L-3 8Z" fill="#ff9f1c" stroke="#2b1d3a" stroke-width="2.5"/><path d="M-4 -12 l-4 -6 M0 -14 v-7 M4 -12 l4 -6" stroke="#3ecf6b" stroke-width="3"/></g>`,
   gull: `<path d="M120 122 Q160 96 200 122Z" fill="#9a8aa6" stroke="#2b1d3a" stroke-width="4"/><g transform="translate(160 92)" stroke="#2b1d3a" stroke-width="3.5"><ellipse rx="22" ry="20" fill="#fff"/><circle cx="0" cy="-24" r="14" fill="#fff"/><path d="M-20 -8 Q0 6 20 -8 L22 6 Q0 18 -22 6Z" fill="#c77dff"/><path d="M10 -24 l14 4 l-14 4z" fill="#ffb347"/><circle cx="-4" cy="-28" r="6" fill="none"/><circle cx="8" cy="-28" r="6" fill="none"/></g><path d="M196 96 Q240 110 268 92" stroke="#ff5d5d" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M196 96 Q240 110 268 92" stroke="#fff" stroke-width="2" fill="none" stroke-dasharray="4 6"/>`,
   troll: `<path d="M70 114 Q160 70 250 114" fill="none" stroke="#8c7b8f" stroke-width="16"/><path d="M70 114 Q160 70 250 114" fill="none" stroke="#2b1d3a" stroke-width="3" stroke-dasharray="10 8"/><g transform="translate(160 78)" stroke="#2b1d3a" stroke-width="3.5"><ellipse rx="30" ry="34" fill="#7bb661"/><ellipse cx="-30" cy="-6" rx="8" ry="12" fill="#7bb661"/><ellipse cx="30" cy="-6" rx="8" ry="12" fill="#7bb661"/><circle cx="-10" cy="-8" r="4" fill="#2b1d3a"/><circle cx="10" cy="-8" r="4" fill="#2b1d3a"/><path d="M-12 12 Q0 2 12 12" fill="none"/><path d="M-8 12 v6 M8 12 v6" stroke="#fff"/><path d="M-12 0 q-2 10 -6 14" stroke="#9bd3ff" fill="none"/></g>`,
-  crash: `<g transform="translate(160 100) rotate(18)"><path d="M-50 -6 L50 -6 Q44 20 20 24 L-20 24 Q-44 20 -50 -6Z" fill="#b5733f" stroke="#2b1d3a" stroke-width="4"/><ellipse cx="-10" cy="-40" rx="36" ry="28" fill="#ffcf3f" stroke="#2b1d3a" stroke-width="4"/></g><g fill="#fff" stroke="#2b1d3a" stroke-width="3"><circle cx="100" cy="70" r="10"/><circle cx="220" cy="64" r="8"/><circle cx="210" cy="90" r="6"/></g>`,
+  crash: `<g transform="translate(160 112) rotate(-14)"><path d="M-56 -6 L56 -6 Q48 22 22 26 L-22 26 Q-48 22 -56 -6Z" fill="#8a4f2a" stroke="#2b1d3a" stroke-width="4"/><path d="M0 -6 V-60" stroke="#2b1d3a" stroke-width="5"/><path d="M2 -58 Q40 -40 4 -20Z" fill="#fff6e6" stroke="#2b1d3a" stroke-width="3.5"/><path d="M-30 -2 l10 -10 l10 10 l10 -10" stroke="#2b1d3a" stroke-width="3" fill="none"/></g><g fill="#ff6b47" stroke="#2b1d3a" stroke-width="2.5"><ellipse cx="96" cy="118" rx="9" ry="7"/><ellipse cx="236" cy="122" rx="9" ry="7"/></g>`,
   boss: `<g transform="translate(160 84)" stroke="#2b1d3a" stroke-width="4"><path d="M-20 0 Q-70 -40 -110 -10 Q-70 6 -20 14Z" fill="#e9edf5"/><path d="M20 0 Q70 -40 110 -10 Q70 6 20 14Z" fill="#e9edf5"/><ellipse rx="26" ry="32" fill="#fff"/><path d="M-22 -24 Q0 -46 22 -24Z" fill="#28306b"/><circle cx="0" cy="-32" r="4" fill="#ffd23f" stroke-width="2"/><path d="M-6 -4 L0 12 L6 -4Z" fill="#ffb347" stroke-width="3"/><path d="M-14 -16 l10 4 M14 -16 l-10 4" stroke-width="4"/></g>`,
   egg: `<g transform="translate(160 96)" stroke="#2b1d3a" stroke-width="4"><ellipse cx="0" cy="34" rx="60" ry="16" fill="#c9a05a"/><ellipse rx="36" ry="46" fill="#fff4dc"/><circle cx="-12" cy="-14" r="7" fill="#9ad1d4" stroke="none"/><circle cx="14" cy="6" r="9" fill="#9ad1d4" stroke="none"/><path d="M-30 -4 L-12 6 L0 -8 L12 4 L30 -6" fill="none" stroke-width="3.5"/><circle cx="2" cy="-2" r="4" fill="#ffd23f" stroke-width="2"/></g>`,
-  port: `<path d="M60 110 h200" stroke="#7a4521" stroke-width="10"/><g stroke="#2b1d3a" stroke-width="3.5"><rect x="90" y="70" width="40" height="40" fill="#c98b4b"/><path d="M90 70 l20 -20 l20 20z" fill="#ff7a59"/><rect x="180" y="60" width="50" height="50" fill="#d9955a"/><path d="M180 60 l25 -22 l25 22z" fill="#4ecdc4"/></g><g transform="translate(205 80)"><circle r="9" fill="#c9c9d6" stroke="#2b1d3a" stroke-width="3"/><circle r="3" fill="#2b1d3a"/></g>`
+  port: `<path d="M120 118 v30 M160 118 v30 M200 118 v30" stroke="#5b3520" stroke-width="6"/><path d="M60 110 h200" stroke="#7a4521" stroke-width="10"/><g stroke="#2b1d3a" stroke-width="3.5"><rect x="90" y="70" width="40" height="40" fill="#c98b4b"/><path d="M90 70 l20 -20 l20 20z" fill="#ff7a59"/><rect x="180" y="60" width="50" height="50" fill="#d9955a"/><path d="M180 60 l25 -22 l25 22z" fill="#4ecdc4"/></g><g transform="translate(205 80)"><circle r="9" fill="#c9c9d6" stroke="#2b1d3a" stroke-width="3"/><circle r="3" fill="#2b1d3a"/></g>`
 };
 
 export function islandSVG(scene, sky) {
@@ -436,15 +532,17 @@ export function islandSVG(scene, sky) {
 }
 
 export function logoShipSVG() {
-  return `<svg viewBox="0 0 200 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="#2b1d3a" stroke-width="5" stroke-linejoin="round">
-<path d="M60 108 L78 70 M140 108 L122 70" stroke-width="3"/>
-<ellipse cx="100" cy="58" rx="62" ry="50" fill="#ffcf3f"/>
-<path d="M70 14 Q58 58 70 102 L88 106 Q76 58 88 10Z" fill="#ff7a59" stroke-width="0"/><path d="M116 10 Q128 58 116 106 L134 102 Q146 58 134 14Z" fill="#ff7a59" stroke-width="0"/>
-<ellipse cx="100" cy="58" rx="62" ry="50" fill="none"/>
-<path d="M30 108 H170 Q160 148 130 152 H70 Q40 148 30 108Z" fill="#b5733f"/>
-<path d="M36 122 H164 M44 136 H156" stroke="#7a4521" stroke-width="3"/>
-<circle cx="70" cy="122" r="7" fill="#9bf6ff" stroke-width="3"/><circle cx="100" cy="122" r="7" fill="#9bf6ff" stroke-width="3"/><circle cx="130" cy="122" r="7" fill="#9bf6ff" stroke-width="3"/>
-<path d="M100 8 V-10" stroke-width="3"/></g></svg>`;
+  return `<svg viewBox="0 0 200 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<path d="M0 132 Q25 122 50 132 T100 132 T150 132 T200 132 V170 H0Z" fill="#2a9fd8"/>
+<g stroke="#2b1d3a" stroke-width="5" stroke-linejoin="round">
+<path d="M100 120 V18" />
+<path d="M104 22 Q170 50 108 104Z" fill="#fff6e6"/><path d="M118 34 L132 44 L132 88 L118 98Z" fill="#ff7a59" stroke-width="0"/>
+<path d="M96 30 Q50 60 92 104Z" fill="#fff6e6"/>
+<path d="M26 112 H174 Q164 146 132 150 H68 Q36 146 26 112Z" fill="#8a4f2a"/>
+<path d="M34 124 H166 M42 137 H158" stroke="#5b3520" stroke-width="3"/>
+<path d="M100 18 l22 6 l-22 8Z" fill="#4ecdc4" stroke-width="3"/>
+</g>
+<path d="M10 152 q10 -6 20 0 M160 156 q10 -6 20 0" stroke="#bfefff" stroke-width="3" fill="none"/></svg>`;
 }
 
 export const ROLE_ICON = {

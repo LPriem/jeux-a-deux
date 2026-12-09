@@ -1,47 +1,60 @@
-// Contenu du Rafiot — zone 1 : les Brumes de Guimauve
+// Contenu du Rafiot — zone 1 : la Mer de Guimauve
 
 export const INTRO = {
   title: "L'héritage",
   text: [
-    "Le notaire était formel : vous héritez du <b>Rafiot</b>, un navire volant rafistolé avec du scotch et de l'optimisme.",
-    "Vous héritez aussi de <b>Moteur</b>, un hamster dépressif qui fait tourner l'hélice, et d'une mission : livrer un <b>œuf géant</b> à la Reine des Nuages, à l'autre bout de l'Archipel.",
+    "Le notaire était formel : vous héritez du <b>Rafiot</b>, un vieux bateau rafistolé avec du scotch et de l'optimisme.",
+    "Vous héritez aussi de <b>Moteur</b>, un hamster dépressif qui fait tourner la roue à aubes, et d'une mission : livrer un <b>œuf géant</b> à la Reine des Mers, à l'autre bout de l'Archipel.",
     "En s'enfuyant, le notaire a crié : « Surtout, ne le laissez pas éclore avant ! »",
     "L'œuf vient de bouger."
   ]
 };
 
 export const HOWTO = {
-  b: ["Incline ton téléphone (ou glisse le doigt) pour piloter.", "Évite rochers, orages, mouettes et baleines.", "Ramasse les caisses de ferraille.", "Tu vois les dangers, pas l'état du bateau : préviens le Mécano !"],
-  m: ["Frotte les fuites pour les colmater.", "Tapote les feux pour les éteindre.", "Glisse une graine du sac jusqu'au hamster pour avancer plus vite. Pas trop : il fait la sieste quand il a trop mangé.", "Tu vois le bateau, pas le ciel : écoute le Barreur !"]
+  b: ["Incline ton téléphone (ou glisse le doigt) pour barrer.", "Évite récifs, requins, tourbillons, barils de poudre et tout ce qui a des tentacules. Les cercles jaunes, c'est là que ça va tomber.", "Repêche la ferraille et les sacs de graines : sans graines, le hamster ne mange pas.", "Tu vois la mer, pas la cale : préviens le Mécano de ce qui arrive !"],
+  m: ["Frotte les fuites, tapote les feux, chasse les crabes et les mouettes d'une tape.", "Glisse une graine du sac jusqu'au hamster. Pas trop : il fait la sieste quand il a trop mangé.", "Dans le brouillard, tapote la lanterne : le Barreur ne voit que ce qu'elle éclaire.", "Tu vois la cale, pas la mer : écoute le Barreur !"]
 };
 
-export const ZONE = { name: 'Les Brumes de Guimauve', num: 1 };
+export const ZONE = { name: 'La Mer de Guimauve', num: 1 };
 
-// Traversées : longueur en unités d'écran et densité des dangers
+// Traversées : longueur (en écrans), densité, poids des dangers, objets à repêcher, péripéties (zones)
 export const LEGS = [
-  { len: 21, gapA: 1.15, gapB: 0.75, w: { rock: 6, bird: 2, storm: 0, whale: 0 }, crates: 9, moving: 0 },
-  { len: 25, gapA: 1.0, gapB: 0.62, w: { rock: 6, bird: 3, storm: 2, whale: 0 }, crates: 10, moving: 0.15 },
-  { len: 28, gapA: 0.95, gapB: 0.55, w: { rock: 6, bird: 3, storm: 2, whale: 1 }, crates: 11, moving: 0.25 },
-  { len: 31, gapA: 0.9, gapB: 0.5, w: { rock: 6, bird: 3, storm: 3, whale: 1.5 }, crates: 12, moving: 0.35 },
-  { len: 34, gapA: 0.85, gapB: 0.46, w: { rock: 6, bird: 4, storm: 3, whale: 2 }, crates: 13, moving: 0.45 },
-  { len: 30, gapA: 1.1, gapB: 0.8, w: { rock: 5, bird: 2, storm: 1, whale: 0 }, crates: 12, moving: 0.3, boss: true }
+  { len: 28, gapA: 0.95, gapB: 0.62, w: { reef: 6, shark: 2.5, shoal: 2, gulls: 1.2, crabs: 0.8 }, items: { crate: 8, seeds: 4, bottle: 1, castaway: 1 }, moving: 0.15,
+    events: [{ at: 11, len: 4, type: 'current', dir: 1 }, { at: 19, len: 4.5, type: 'current', dir: -1 }] },
+  { len: 32, gapA: 0.88, gapB: 0.55, w: { reef: 6, shark: 3, shoal: 2, whirl: 2, mine: 2, gulls: 1.5, crabs: 1 }, items: { crate: 9, seeds: 4, bottle: 2, castaway: 1 }, moving: 0.25,
+    events: [{ at: 12, len: 6.5, type: 'fog' }, { at: 24, len: 3.5, type: 'current', dir: 1 }] },
+  { len: 34, gapA: 0.82, gapB: 0.5, w: { reef: 6, shark: 3, shoal: 1.5, whirl: 2, mine: 2.5, whale: 1.6, gulls: 1.5, crabs: 1 }, items: { crate: 10, seeds: 5, bottle: 2, castaway: 1 }, moving: 0.3,
+    events: [{ at: 10, len: 9, type: 'pirate' }, { at: 25, len: 6, type: 'waves' }] },
+  { len: 36, gapA: 0.78, gapB: 0.46, w: { reef: 6, shark: 3, shoal: 1.5, whirl: 2.5, mine: 2.5, whale: 2, tentacle: 1.2, gulls: 1.5, crabs: 1.2 }, items: { crate: 10, seeds: 5, bottle: 2, castaway: 1 }, moving: 0.35,
+    events: [{ at: 7, len: 10, type: 'storm' }, { at: 23, len: 6, type: 'fog' }] },
+  { len: 38, gapA: 0.74, gapB: 0.42, w: { reef: 6, shark: 3.5, shoal: 1.5, whirl: 2.5, mine: 3, whale: 2, tentacle: 1.5, gulls: 1.8, crabs: 1.3 }, items: { crate: 11, seeds: 6, bottle: 2, castaway: 1 }, moving: 0.45,
+    events: [{ at: 9, len: 8, type: 'kraken' }, { at: 23, len: 9, type: 'storm' }, { at: 25, len: 6, type: 'waves' }] },
+  { len: 32, gapA: 0.95, gapB: 0.7, w: { reef: 5, shark: 2, mine: 2, whirl: 1.5, gulls: 1 }, items: { crate: 10, seeds: 5, bottle: 2, castaway: 0 }, moving: 0.3, boss: true,
+    events: [{ at: 16, len: 7, type: 'fog' }] }
 ];
+
+export const EVENT_NAMES = {
+  current: 'Courant marin !', fog: 'Brouillard !', pirate: 'Des pirates !', waves: 'Vagues scélérates !',
+  storm: 'Tempête !', kraken: 'Le Kraken !'
+};
 
 export const MODULES = {
   gouvernail: { name: 'Gouvernail graissé', price: 20, who: 'Barreur', desc: 'Le bateau tourne plus vite et plus précisément.' },
-  filet: { name: 'Filet à ferraille', price: 20, who: 'Barreur', desc: 'Les caisses de ferraille sont attrapées de beaucoup plus loin.' },
+  filet: { name: 'Filet de pêche', price: 20, who: 'Barreur', desc: 'Ferraille, graines et bouteilles sont repêchées de beaucoup plus loin.' },
   grenouille: { name: 'Extincteur-grenouille', price: 25, who: 'Mécano', desc: 'Une grenouille crache de l’eau : les feux s’éteignent deux fois plus vite.' },
+  phare: { name: 'Lanterne de phare', price: 25, who: 'Les deux', desc: 'La lanterne éclaire plus loin et s’éteint deux fois moins vite.' },
+  grenier: { name: 'Grenier à graines', price: 25, who: 'Mécano', desc: 'On peut stocker 25 graines au lieu de 12, et chaque sac en contient plus.' },
   pompe: { name: 'Pompe à manivelle', price: 30, who: 'Mécano', desc: 'Un levier pour vider l’eau de la cale à toute vitesse.' },
   coque: { name: 'Coque renforcée', price: 30, who: 'Les deux', desc: '+25 points de coque maximum, et réparation complète.' },
   hamster2: { name: 'Deuxième hamster', price: 35, who: 'Mécano', desc: 'Le moteur a faim deux fois moins vite. Ils s’appellent Moteur et Moteur 2.' },
   voile: { name: 'Voile turbo', price: 35, who: 'Barreur', desc: 'Un bouton turbo : 3 secondes d’accélération, puis il faut attendre.' },
-  canon: { name: 'Canon à confettis', price: 45, who: 'Les deux', desc: 'Le Mécano charge les boulets, le Barreur tire sur les rochers et les mouettes.' }
+  canon: { name: 'Canon à confettis', price: 45, who: 'Les deux', desc: 'Le Mécano charge les boulets, le Barreur tire sur les récifs, requins, barils et pirates.' }
 };
 
 export const PASSENGERS = {
   mamie: { name: 'Mamie Mouette', desc: 'Elle hurle les gros dangers au Barreur avant qu’ils arrivent.' },
   perroquet: { name: 'Le Perroquet Maudit', desc: 'Il crie de fausses alertes au Mécano, mais paie 5 ferrailles de loyer par traversée.' },
-  troll: { name: 'Gérard le Troll', desc: 'Il colmate une fuite toutes les 12 secondes. Il est lourd : le bateau va un peu moins vite.' }
+  troll: { name: 'Gérard le Troll', desc: 'Il colmate une fuite toutes les 12 secondes et chasse les crabes. Il est lourd : le bateau va un peu moins vite.' }
 };
 
 // Escales : 3 choix, 6 issues (aa, bb, cc, ab, ac, bc).
@@ -110,7 +123,7 @@ export const ISLANDS = [
     choices: { a: 'Lui faire un câlin', b: "L'embaucher comme matelot", c: 'Payer son péage (cher)' },
     out: {
       aa: { t: "Double câlin. Gérard est tellement ému qu'il répare votre coque à mains nues, et la renforce au passage.", e: { hullMax: 10, hullFull: 1 } },
-      bb: { t: "Vous lui proposez le poste ensemble. Gérard saute de joie et monte à bord. Le Rafiot s'enfonce de deux mètres dans le nuage.", e: { passenger: 'troll' } },
+      bb: { t: "Vous lui proposez le poste ensemble. Gérard saute de joie et monte à bord. Le Rafiot s'enfonce de deux mètres dans l'eau.", e: { passenger: 'troll' } },
       cc: { t: "Vous payez chacun le péage. Gérard est si content qu'il vous offre sa collection de boulons. Elle est énorme.", e: { scrap: 15 } },
       ab: { t: "{A} fait un câlin pendant que {B} lui propose un emploi. Gérard accepte, et répare un peu la coque pour remercier.", e: { passenger: 'troll', hull: 10 } },
       ac: { t: "{A} fait un câlin, {B} paie le péage. Gérard pleure de joie si fort que le pont s'effondre. Sur votre bateau.", e: { hull: -15, scrap: 10 } },
@@ -120,22 +133,22 @@ export const ISLANDS = [
 ];
 
 export const BOSS = {
-  intro: "Au bout des Brumes, un goéland gigantesque en casquette de douanier bloque le passage. « CONTRÔLE DES ŒUFS ! » Il commence à bombarder.",
+  intro: "Au bout de la mer, un goéland gigantesque en casquette de douanier garde le détroit. « CONTRÔLE DES ŒUFS ! » Il commence à bombarder. Esquivez les cercles !",
   end: [
     "Le Grand Goéland Douanier s'éloigne dans un nuage de plumes et de formulaires.",
     "Dans la cale, un craquement. L'œuf s'est fendu. Un petit œil jaune vous regarde… puis se referme.",
-    "Les Brumes de Guimauve sont derrière vous. La suite du voyage, au prochain épisode."
+    "La Mer de Guimauve est derrière vous. La suite du voyage, au prochain épisode."
   ]
 };
 
 export const CRASHES = [
-  "Le Rafiot pique du nez et finit planté dans un champ de choux géants. L'agriculteur vous facture les dégâts.",
-  "Vous atterrissez dans la piscine d'un club de grenouilles. Elles vous aident à repartir, contre une partie de votre ferraille.",
-  "Le bateau rebondit trois fois sur un nuage mou avant de s'arrêter. Le hamster refuse d'en parler.",
-  "Crash dans la cour d'une école de pigeons. Les élèves prennent des notes. Le professeur vous fait payer la séance."
+  "Le Rafiot s'échoue sur une plage de sable rose. Un crabe en gilet vous facture le parking.",
+  "Vous coulez à moitié devant un club de plongée de grenouilles. Elles vous renflouent, contre une partie de votre ferraille.",
+  "Le bateau se retourne, se re-retourne, et repart dans le bon sens. Le hamster refuse d'en parler.",
+  "Naufrage dans le jardin d'une sirène, qui vous fait payer ses coraux cassés."
 ];
 
 export const BOSS_CRASH = "Le goéland vous renvoie au port d'un grand coup d'aile, avec un procès-verbal. Réparez, puis retentez le passage !";
 
-export const PARROT_LINES = ['FEU ! FEU !… non j’rigole.', 'UNE FUITE !… ah non.', 'LE HAMSTER EST MORT !… il dort.', 'Baleine à bâbord !… c’était un nuage.', 'On coule !… pas encore.'];
-export const MAMIE_LINES = { whale: 'BALEINE !', storm: 'ORAGE !', bird: 'MOUETTES ! Pas moi, hein.', bomb: 'ATTENTION !' };
+export const PARROT_LINES = ['FEU ! FEU !… non j’rigole.', 'UNE FUITE !… ah non.', 'LE HAMSTER EST MORT !… il dort.', 'KRAKEN !… c’était une algue.', 'On coule !… pas encore.', 'UN CRABE !… ah si, là.'];
+export const MAMIE_LINES = { whale: 'BALEINE !', whirl: 'TOURBILLON !', mine: 'BARIL DE POUDRE !', tentacle: 'TENTACULE !', shark: 'REQUIN !', gulls: 'MOUETTES ! Pas moi, hein.' };
