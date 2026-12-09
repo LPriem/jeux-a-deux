@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3b2557">
+<title>La Potion qui Vole</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  chaotique, sorcier, comique
+   IDEA   l'arrière-boutique d'une échoppe de potions
+   PICTURE deux chaudrons qui bouillonnent, des ingrédients vivants
+   COLOUR violet nuit, vert potion, accents rose et jaune
+   TYPE   Lilita One (titres), Nunito (texte) */
+:root{--ink:#241536;--cream:#fff6e9;--green:#7dffb0;--pink:#ff7ab8;--sun:#ffd23f;--plum:#3b2557;--violet:#6a3fa0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(circle at 50% 0,#5a3a82,#241536 70%);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Lilita One",system-ui,sans-serif;font-weight:400;margin:0;line-height:1.05}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
+.screen.on{display:flex}
+.wrap{width:100%;max-width:460px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--cream);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 #120a1c;padding:18px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:12px 18px;border:3px solid var(--ink);border-radius:16px;background:var(--pink);color:#fff;font-family:"Lilita One",sans-serif;font-size:21px;box-shadow:0 5px 0 #120a1c;cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #120a1c}
+.btn.alt{background:var(--green);color:var(--ink)}
+.btn.sun{background:var(--sun);color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--cream);box-shadow:none;border:3px dashed var(--cream);font-size:17px;min-height:46px}
+.card .btn.ghost{color:var(--ink);border-color:var(--ink)}
+.btn:disabled{filter:grayscale(.7);opacity:.6}
+.btn.waiting{background:#d9d2e6;color:var(--ink)}
+input.field{width:100%;min-height:54px;border:3px solid var(--ink);border-radius:14px;padding:10px 14px;font:800 18px Nunito,sans-serif;background:#fff;color:var(--ink);outline:none}
+input.code{text-transform:uppercase;letter-spacing:8px;text-align:center;font-family:"Lilita One";font-size:26px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.muted{opacity:.75;font-size:14px}
+.center{text-align:center}
+.light{color:var(--cream)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--cream);color:var(--ink);border:3px solid var(--ink);padding:12px 18px;border-radius:14px;font-weight:800;z-index:50;max-width:90vw;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+.logo{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:6px}
+.logo svg{width:min(40vw,150px);animation:bob 2.4s ease-in-out infinite}
+.logo h1{font-size:44px;color:var(--green);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 #120a1c;text-align:center}
+.logo p{margin:0;font-weight:800;color:var(--cream);text-align:center}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+.sep{display:flex;align-items:center;gap:10px;font-weight:800;opacity:.7}
+.sep:before,.sep:after{content:"";flex:1;height:3px;background:var(--ink);opacity:.25;border-radius:2px}
+.tiles{display:flex;justify-content:center;gap:8px;margin:6px 0}
+.tile{width:58px;height:68px;display:grid;place-items:center;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);font-family:"Lilita One";font-size:38px}
+.phones{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.phone{background:#2e1d45;color:var(--cream);border:3px solid var(--ink);border-radius:22px;padding:16px 8px;text-align:center;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:4px;position:relative}
+.phone .nm{font-family:"Lilita One";font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phone .sd{font-weight:900;font-size:13px;color:var(--green)}
+.phone.empty{border-style:dashed;opacity:.6}
+.phone:after{content:"";position:absolute;top:8px;left:50%;width:28px;height:5px;margin-left:-14px;border-radius:3px;background:#120a1c}
+.curse{text-align:center}
+.curse .tag{display:inline-block;font-weight:900;font-size:13px;border:2.5px solid var(--ink);border-radius:999px;padding:3px 12px;margin-bottom:10px}
+.curse.bad .tag{background:#d8c3ff}.curse.good .tag{background:var(--green)}
+.curse h2{font-size:36px;margin-bottom:8px}
+.curse .big{font-family:"Lilita One";font-size:20px;opacity:.7}
+.trophies{display:flex;flex-direction:column;gap:8px}
+.trophy{display:flex;gap:12px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 12px}
+.trophy b{font-family:"Lilita One";font-weight:400;font-size:18px;display:block}
+.trophy .medal{width:40px;height:40px;flex:none;border-radius:50%;background:var(--sun);border:3px solid var(--ink);display:grid;place-items:center;font-family:"Lilita One";font-size:18px}
+.score-big{font-family:"Lilita One";font-size:64px;text-align:center;line-height:1}
+.status{font-weight:800;font-size:14px;text-align:center;min-height:20px;color:var(--cream)}
+.card .status{color:var(--ink)}
+.rules{margin:0;padding-left:20px}
+.rules li{margin-bottom:6px}
+#s-game{padding:0;overflow:hidden;background:#241536}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) 10px 8px;display:flex;gap:8px;align-items:center;pointer-events:none;background:linear-gradient(rgba(18,10,28,.85),rgba(18,10,28,0))}
+.hchip{background:var(--cream);border:2.5px solid var(--ink);border-radius:12px;padding:3px 10px;font-weight:900;font-size:14px;white-space:nowrap}
+.hchip.timer{font-family:"Lilita One";font-weight:400;font-size:20px;background:var(--sun)}
+.hchip.score{font-family:"Lilita One";font-weight:400;font-size:20px;background:var(--green);margin-left:auto}
+.hchip.cur{font-size:12px;background:#d8c3ff;overflow:hidden;text-overflow:ellipsis}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(18,10,28,.5);z-index:5;padding:20px}
+.overlay[hidden]{display:none}
+.ov-card{background:var(--cream);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 #120a1c;padding:20px 26px;text-align:center;font-weight:800;max-width:340px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.ov-num{font-family:"Lilita One";font-size:84px;line-height:1}
+.ov-num.small{font-size:40px}
+.rotate{position:fixed;inset:0;background:var(--ink);color:#fff;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:99;font-family:"Lilita One";font-size:26px}
+@media (orientation:landscape) and (max-height:520px){.rotate.need{display:flex}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section id="s-home" class="screen on">
+  <div class="wrap">
+    <div class="logo" id="logo"><h1>La Potion qui Vole</h1><p>Deux sorciers, deux chaudrons, aucun sang-froid.</p></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <label for="name" style="font-weight:900">Ton nom de sorcier</label>
+      <input id="name" class="field" maxlength="14" autocomplete="off" placeholder="Merlin…">
+      <button class="btn" id="b-create">Ouvrir une échoppe</button>
+      <div class="sep">ou</div>
+      <div class="row"><input id="joincode" class="field code" maxlength="4" autocomplete="off" placeholder="CODE"><button class="btn alt" id="b-join" style="flex:0 0 42%">Rejoindre</button></div>
+    </div>
+    <a href="../" class="btn ghost" style="text-decoration:none">Retour aux jeux</a>
+  </div>
+</section>
+<section id="s-lobby" class="screen"><div class="wrap" id="lobby"></div></section>
+<section id="s-card" class="screen"><div class="wrap" id="card"></div></section>
+<section id="s-game" class="screen">
+  <canvas id="cv"></canvas>
+  <div class="hud"><span class="hchip" id="h-round">Manche 1/3</span><span class="hchip timer" id="h-time">1:15</span><span class="hchip cur" id="h-curse"></span><span class="hchip score" id="h-score">0</span></div>
+  <div class="overlay" id="h-ov" hidden></div>
+</section>
+<div class="rotate" id="rotate">Tiens ton téléphone à la verticale</div>
+<div class="toast" id="toast"></div>
+<script type="module" src="game.js?v=1796855286"></script>
+</body>
+</html>

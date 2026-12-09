@@ -1,9 +1,9 @@
 // La traversée : Barreur et Mécano, chacun maître de son "domaine".
 // Le Barreur simule le ciel (position, dangers, ferraille) ; le Mécano simule la cale
 // (coque, eau, fuites, feux, hamster). Ils s'échangent des instantanés et des événements.
-import { LEGS, MAMIE_LINES, PARROT_LINES } from './data.js?v=1796854897';
-import * as A from './art.js?v=1796854897';
-import { sfx, buzz } from '../net.js?v=1796854897';
+import { LEGS, MAMIE_LINES, PARROT_LINES } from './data.js?v=1796855286';
+import * as A from './art.js?v=1796855286';
+import { sfx, buzz } from '../net.js?v=1796855286';
 
 const BASE = 0.32 * (Number(new URLSearchParams(location.search).get('fast')) || 1); // écrans/seconde
 const SPOTS = {
