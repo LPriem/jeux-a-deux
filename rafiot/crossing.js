@@ -1,10 +1,10 @@
 // La traversée en mer : Barreur et Mécano, chacun maître de son "domaine".
 // Le Barreur simule la mer (position, dangers, repêchage) ; le Mécano simule la cale
 // (coque, eau, fuites, feux, hamster, graines, lanterne, intrus). Ils s'échangent des instantanés et des événements.
-import { LEGS, MAMIE_LINES, PARROT_LINES, EVENT_NAMES } from './data.js?v=1796857593';
-import * as A from './art.js?v=1796857593';
-import * as S from './sea.js?v=1796857593';
-import { sfx, buzz } from '../net.js?v=1796857593';
+import { LEGS, MAMIE_LINES, PARROT_LINES, EVENT_NAMES } from './data.js?v=1796858405';
+import * as A from './art.js?v=1796858405';
+import * as S from './sea.js?v=1796858405';
+import { sfx, buzz } from '../net.js?v=1796858405';
 
 const BASE = 0.34 * (Number(new URLSearchParams(location.search).get('fast')) || 1); // écrans/seconde
 const SPOTS = {
