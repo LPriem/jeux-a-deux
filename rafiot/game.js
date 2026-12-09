@@ -156,7 +156,8 @@ async function enterRoom(code, creating, name, tries = 0) {
     net.on('live/bell', v => hostCheckBell(v));
   }
   window.addEventListener('beforeunload', () => { try { net.update('players/' + G.pid, { online: false }); } catch (e) {} });
-  history.replaceState(null, '', location.pathname + '?code=' + code + (isLocal ? '&local=1' : ''));
+  const keep = new URLSearchParams(location.search); keep.set('code', code);
+  history.replaceState(null, '', location.pathname + '?' + keep.toString());
 }
 
 function onPlayers() {

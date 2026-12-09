@@ -13,6 +13,8 @@ export const firebaseConfig = {
 };
 
 export const isLocal = new URLSearchParams(location.search).has('local');
+// ?t=1 : identité propre à l'onglet (pour tester à deux dans un même navigateur)
+const perTab = isLocal || new URLSearchParams(location.search).has('t');
 
 let fb = null;
 async function loadFirebase() {
@@ -133,7 +135,7 @@ export function deviceId() {
     let id = localStorage.getItem('jad.pid');
     if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem('jad.pid', id); }
     // en local on veut deux identités dans deux onglets
-    if (isLocal) {
+    if (perTab) {
       let s = sessionStorage.getItem('jad.pid');
       if (!s) { s = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('jad.pid', s); }
       return s;
@@ -144,7 +146,7 @@ export function deviceId() {
 
 export function store(key, val) {
   try {
-    const st = isLocal ? sessionStorage : localStorage;
+    const st = perTab ? sessionStorage : localStorage;
     if (val === undefined) return st.getItem(key);
     if (val === null) st.removeItem(key); else st.setItem(key, val);
   } catch (e) { return null; }
