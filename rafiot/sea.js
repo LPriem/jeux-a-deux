@@ -1,5 +1,5 @@
 // Dessins de la vue du Barreur : l'océan vu de dessus
-import { INK, rng } from './art.js?v=1796858405';
+import { INK, rng } from './art.js?v=1796907809';
 
 function st(c, w, col) { c.lineWidth = w; c.strokeStyle = col || INK; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke(); }
 

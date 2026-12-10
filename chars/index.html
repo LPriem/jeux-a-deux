@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3a5a8c">
+<title>Les Chars Râleurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  bagarre affectueuse, cartoon
+   IDEA   un champ de bataille en carton-pâte
+   PICTURE des chars grognons aux gros yeux qui se canardent
+   COLOUR ciel bleu, terre chaude, accents tomate et canari
+   TYPE   Lilita One (titres), Nunito (texte) */
+:root{--ink:#231a33;--cream:#fff7e8;--tomato:#ff6b5b;--sun:#ffd23f;--sky:#4aa3ff;--leaf:#7ed957}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#5aa8e6,#bfe3ff 55%,#9b6b43 56%,#6e4a2c);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Lilita One",system-ui,sans-serif;font-weight:400;margin:0;line-height:1.05}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.screen.on{display:flex}
+.wrap{width:100%;max-width:760px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--cream);border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:10px 16px;border:3px solid var(--ink);border-radius:16px;background:var(--tomato);color:#fff;font-family:"Lilita One",sans-serif;font-size:20px;box-shadow:0 5px 0 var(--ink);cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.alt{background:var(--leaf);color:var(--ink)}.btn.sun{background:var(--sun);color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border-style:dashed;font-size:16px;min-height:44px}
+.btn:disabled{filter:grayscale(.7);opacity:.6}
+.btn.waiting{background:#ddd5e8;color:var(--ink)}
+input.field{width:100%;min-height:52px;border:3px solid var(--ink);border-radius:14px;padding:10px 14px;font:800 18px Nunito,sans-serif;background:#fff;color:var(--ink);outline:none}
+input.code{text-transform:uppercase;letter-spacing:8px;text-align:center;font-family:"Lilita One";font-size:26px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.muted{opacity:.75;font-size:14px}.center{text-align:center}
+.status{font-weight:800;font-size:14px;text-align:center;min-height:18px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-weight:800;z-index:80;max-width:90vw;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+.logo{display:flex;flex-direction:column;align-items:center;gap:4px}
+.logo svg{width:min(44vw,190px);animation:bob 2.6s ease-in-out infinite}
+.logo h1{font-size:46px;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 var(--ink);text-align:center}
+.logo p{margin:0;font-weight:800;color:#fff;text-shadow:0 2px 0 var(--ink)}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
+.sep{display:flex;align-items:center;gap:10px;font-weight:800;opacity:.7}
+.sep:before,.sep:after{content:"";flex:1;height:3px;background:var(--ink);opacity:.25;border-radius:2px}
+.tiles{display:flex;justify-content:center;gap:8px;margin:6px 0}
+.tile{width:54px;height:62px;display:grid;place-items:center;background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);font-family:"Lilita One";font-size:34px}
+.tabs{display:flex;gap:8px}
+.tab{flex:1;min-height:46px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-family:"Lilita One";font-size:18px}
+.tab.on{background:var(--sun);transform:translateY(-2px);box-shadow:0 3px 0 var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pick{border:3px solid var(--ink);border-radius:16px;background:#fff;padding:10px;text-align:left;display:flex;flex-direction:column;gap:4px;box-shadow:0 3px 0 var(--ink);cursor:pointer;position:relative}
+.pick canvas{width:100%;height:auto;border-radius:10px}
+.pick h3{font-size:17px}
+.pick .d{font-size:12.5px;line-height:1.3;opacity:.85}
+.pick.on{background:#fff2b8;outline:4px solid var(--sun);outline-offset:-1px}
+.pick.lk{opacity:.6}
+.pick .tag{position:absolute;top:8px;right:8px;font-weight:900;font-size:12px;background:var(--ink);color:#fff;border-radius:999px;padding:2px 8px}
+.pick[data-map] .tag{top:auto;bottom:8px}
+.pick .who{font-size:12px;font-weight:900}
+.stat{display:flex;gap:6px;font-size:12px;font-weight:800;align-items:center}
+.stat i{flex:1;height:6px;border-radius:3px;background:#eee;position:relative;overflow:hidden}
+.stat i b{position:absolute;inset:0 auto 0 0;background:var(--tomato)}
+.coins{font-family:"Lilita One";font-size:20px;color:#b8860b}
+.mission{display:flex;gap:10px;align-items:center;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:10px 12px;text-align:left;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+.mission b.n{font-family:"Lilita One";font-weight:400;font-size:22px;width:34px;text-align:center}
+.mission .t{flex:1}.mission .t small{display:block;opacity:.7;font-size:12px}
+.mission .s{color:#c9930a;font-size:18px;letter-spacing:-1px}
+.mission.on{background:#fff2b8;outline:4px solid var(--sun);outline-offset:-1px}
+.mission.lk{opacity:.5;cursor:default}
+.mission.boss{border-color:#a04ad1}
+/* jeu */
+#s-game{padding:0;overflow:hidden;background:#000}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;left:0;right:0;top:0;padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 4px max(10px,env(safe-area-inset-left));display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+.side{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.side.r{align-items:flex-end}
+.pl{display:flex;align-items:center;gap:6px;background:rgba(255,247,232,.92);border:2.5px solid var(--ink);border-radius:12px;padding:2px 8px;font-weight:900;font-size:13px;max-width:230px}
+.pl .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .hb{width:70px;height:8px;background:#ddd;border-radius:4px;overflow:hidden;flex:none}
+.pl .hb b{display:block;height:100%;background:var(--leaf)}
+.pl.act{background:var(--sun)}
+.pl.dead{opacity:.5;text-decoration:line-through}
+.mid{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none}
+.turn{background:var(--ink);color:#fff;border-radius:12px;padding:3px 12px;font-family:"Lilita One";font-size:16px;white-space:nowrap}
+.turn.me{background:var(--tomato)}
+.wind{background:rgba(255,247,232,.92);border:2.5px solid var(--ink);border-radius:10px;padding:1px 8px;font-weight:900;font-size:12px;white-space:nowrap}
+.score{font-family:"Lilita One";font-size:15px;background:var(--ink);color:#fff;border-radius:10px;padding:0 10px}.score:empty{display:none}
+.ctrl{position:absolute;left:0;right:0;bottom:0;padding:6px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:flex;gap:8px;align-items:flex-end;pointer-events:none}
+.ctrl>*{pointer-events:auto}
+.ctrl[hidden]{display:none}
+.seg{display:flex;border:3px solid var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 3px 0 var(--ink);flex:none}
+.seg button{border:0;background:#fff;padding:8px 12px;font-family:"Lilita One";font-size:16px;min-height:44px}
+.seg button.on{background:var(--sun)}
+.wbtn{display:flex;align-items:center;gap:6px;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:4px 10px 4px 6px;min-height:50px;box-shadow:0 3px 0 var(--ink);font-weight:900;font-size:13px;flex:none;max-width:200px}
+.wbtn canvas{width:34px;height:34px}
+.wbtn .wn{text-align:left;line-height:1.15}
+.wbtn .wn small{display:block;opacity:.7}
+.aimbox{display:flex;flex-direction:column;gap:3px;flex:none}
+.st2{display:flex;align-items:center;gap:3px;background:rgba(255,247,232,.92);border:2.5px solid var(--ink);border-radius:10px;padding:1px 3px;font-weight:900;font-size:12px}
+.st2 button{width:28px;height:24px;border:2px solid var(--ink);border-radius:7px;background:#fff;font-weight:900;line-height:1}
+.st2 span{min-width:58px;text-align:center}
+.fire{margin-left:auto;min-width:120px;min-height:58px;border:3px solid var(--ink);border-radius:18px;background:var(--tomato);color:#fff;font-family:"Lilita One";font-size:22px;box-shadow:0 5px 0 var(--ink)}
+.fire.jump{background:var(--sky)}
+.fire:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.drawer{position:absolute;inset:0;background:rgba(35,26,51,.55);display:flex;align-items:flex-end;justify-content:center;z-index:6;padding:12px}
+.drawer[hidden]{display:none}
+.dpanel{background:var(--cream);border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:12px;width:min(720px,100%);max-height:80vh;overflow:auto}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:8px}
+.wcell{border:2.5px solid var(--ink);border-radius:12px;background:#fff;padding:6px;display:flex;gap:6px;align-items:center;text-align:left;font-weight:900;font-size:12px}
+.wcell canvas{width:30px;height:30px;flex:none}
+.wcell.on{background:var(--sun)}
+.wcell small{display:block;font-weight:700;opacity:.7;font-size:11px}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(35,26,51,.35);z-index:7;padding:20px;pointer-events:none}
+.overlay[hidden]{display:none}
+.ov{background:var(--cream);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:16px 24px;text-align:center;font-weight:800;max-width:420px;pointer-events:auto}
+.ov h2{font-size:36px}
+.rotate{position:fixed;inset:0;background:var(--ink);color:#fff;display:none;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;padding:30px;z-index:99;font-family:"Lilita One";font-size:24px}
+.rotate svg{width:90px;animation:rot 1.8s ease-in-out infinite}
+@keyframes rot{50%{transform:rotate(-90deg)}}
+@media (orientation:portrait){.rotate.need{display:flex}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section id="s-home" class="screen on">
+  <div class="wrap" style="max-width:460px">
+    <div class="logo" id="logo"><h1>Les Chars Râleurs</h1><p>Deux chars, un vent capricieux, beaucoup de cratères.</p></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <label for="name" style="font-weight:900">Ton nom de pilote</label>
+      <input id="name" class="field" maxlength="14" autocomplete="off" placeholder="Commandant…">
+      <button class="btn" id="b-create">Créer une partie</button>
+      <div class="sep">ou</div>
+      <div class="row"><input id="joincode" class="field code" maxlength="4" autocomplete="off" placeholder="CODE"><button class="btn alt" id="b-join" style="flex:0 0 42%">Rejoindre</button></div>
+    </div>
+    <a href="../" class="btn ghost" style="text-decoration:none;color:#fff;border-color:#fff">Retour aux jeux</a>
+  </div>
+</section>
+<section id="s-lobby" class="screen"><div class="wrap" id="lobby" style="max-width:520px"></div></section>
+<section id="s-menu" class="screen"><div class="wrap" id="menu"></div></section>
+<section id="s-end" class="screen"><div class="wrap" id="end" style="max-width:560px"></div></section>
+<section id="s-game" class="screen">
+  <canvas id="cv"></canvas>
+  <div class="hud">
+    <div class="side" id="h-left"></div>
+    <div class="mid"><div class="turn" id="h-turn">…</div><div class="wind" id="h-wind">Vent</div><div class="score" id="h-score"></div></div>
+    <div class="side r" id="h-right"></div>
+  </div>
+  <div class="ctrl" id="ctrl" hidden>
+    <div class="seg"><button id="m-shoot" class="on">Tirer</button><button id="m-jump">Sauter</button></div>
+    <button class="wbtn" id="wbtn"><canvas id="wicon" width="68" height="68"></canvas><span class="wn" id="wname">Obus</span></button>
+    <div class="aimbox"><div class="st2"><button data-s="a-">−</button><span id="v-a">45°</span><button data-s="a+">+</button></div><div class="st2"><button data-s="p-">−</button><span id="v-p">60 %</span><button data-s="p+">+</button></div></div>
+    <button class="fire" id="fire">FEU !</button>
+  </div>
+  <div class="drawer" id="drawer" hidden><div class="dpanel" id="dpanel"></div></div>
+  <div class="overlay" id="ov" hidden></div>
+</section>
+<div class="rotate" id="rotate"><svg viewBox="0 0 60 100"><rect x="5" y="5" width="50" height="90" rx="10" fill="none" stroke="#fff" stroke-width="5"/><circle cx="30" cy="84" r="4" fill="#fff"/></svg>Tourne ton téléphone à l'horizontale</div>
+<div class="toast" id="toast"></div>
+<script type="module" src="game.js?v=1796907809"></script>
+</body>
+</html>
