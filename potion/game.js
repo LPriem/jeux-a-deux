@@ -1,6 +1,6 @@
-import { createNet, deviceId, store, makeCode, unlockAudio, sfx, buzz, isLocal } from '../net.js?v=1796907809';
-import * as A from './art.js?v=1796907809';
-import { levelDef, WORLDS, ING_NAME, CUTTABLE, worldOf, starsNeededForWorld, starsFor } from './levels.js?v=1796907809';
+import { createNet, deviceId, store, makeCode, unlockAudio, sfx, buzz, isLocal } from '../net.js?v=1796911551';
+import * as A from './art.js?v=1796911551';
+import { levelDef, WORLDS, ING_NAME, CUTTABLE, worldOf, starsNeededForWorld, starsFor } from './levels.js?v=1796911551';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

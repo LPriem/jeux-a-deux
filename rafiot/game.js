@@ -1,7 +1,7 @@
-import { createNet, deviceId, store, makeCode, unlockAudio, sfx, isLocal } from '../net.js?v=1796907809';
-import * as D from './data.js?v=1796907809';
-import { Crossing } from './crossing.js?v=1796907809';
-import { islandSVG, logoShipSVG, ROLE_ICON } from './art.js?v=1796907809';
+import { createNet, deviceId, store, makeCode, unlockAudio, sfx, isLocal } from '../net.js?v=1796911551';
+import * as D from './data.js?v=1796911551';
+import { Crossing } from './crossing.js?v=1796911551';
+import { islandSVG, logoShipSVG, ROLE_ICON } from './art.js?v=1796911551';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

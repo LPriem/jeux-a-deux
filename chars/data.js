@@ -54,12 +54,30 @@ export const MAPS = {
 };
 export const MAP_ORDER = ['collines', 'desert', 'banquise', 'ville', 'volcan', 'iles', 'lune', 'bonbons'];
 
+// inv : armes spéciales emportées (l'obus est illimité) ; sk : adresse (0 à 1) ; ar : blindage (part des dégâts absorbée)
 export const ENEMIES = {
-  grognon: { name: 'Grognon', hp: 70, err: 0.22, weapons: ['obus'], shape: 'grognon', color: '#8e8aa8' },
-  canonnier: { name: 'Canonnier', hp: 90, err: 0.14, weapons: ['obus', 'triple'], shape: 'canonnier', color: '#7a8f6a' },
-  mortier: { name: 'Mortier', hp: 100, err: 0.09, weapons: ['obus', 'frag', 'pluie'], shape: 'mortier', color: '#8f6a6a' },
-  yeti: { name: 'Le Yéti Blindé', hp: 230, err: 0.1, weapons: ['gros', 'frag'], shape: 'yeti', color: '#dfe8f0', boss: true },
-  roi: { name: 'Le Roi Ronchon', hp: 400, err: 0.07, weapons: ['triple', 'pluie', 'gros', 'missile'], shape: 'roi', color: '#6a3fa0', boss: true }
+  grognon: { name: 'Grognon', hp: 70, err: 0.22, inv: {}, shape: 'grognon', color: '#8e8aa8' },
+  canonnier: { name: 'Canonnier', hp: 85, err: 0.14, inv: { triple: 2 }, shape: 'canonnier', color: '#7a8f6a', acc: 'cap' },
+  mortier: { name: 'Mortier', hp: 90, err: 0.09, inv: { frag: 2, pluie: 1 }, shape: 'mortier', color: '#8f6a6a', acc: 'goggles' },
+  sniper: { name: 'Fine Gâchette', hp: 65, err: 0.06, inv: { laser: 1 }, shape: 'sniper', color: '#5f6f8f', acc: 'scope', skB: 0.08 },
+  sauteur: { name: 'Kangourou', hp: 75, err: 0.12, inv: { rebond: 3 }, shape: 'sauteur', color: '#c98b5a', acc: 'ears', jumpy: 1 },
+  pyromane: { name: 'Pyromane', hp: 80, err: 0.12, inv: { napalm: 2 }, shape: 'pyromane', color: '#d0603a', acc: 'flame' },
+  sapeur: { name: 'Sapeur', hp: 90, err: 0.12, inv: { foreuse: 2, mine: 2 }, shape: 'sapeur', color: '#9a8a4a', acc: 'lamp' },
+  artificier: { name: 'Artificier', hp: 85, err: 0.1, inv: { frag: 2, gros: 2, pluie: 1 }, shape: 'artificier', color: '#6a5a8f', acc: 'fuse' },
+  coffre: { name: 'Coffre-Fort', hp: 135, err: 0.14, inv: { gros: 2, shield: 1 }, shape: 'coffre', color: '#7f8a94', acc: 'rivets', body: 'box', ar: 0.2, skB: -0.05 },
+  clown: { name: 'Farceur', hp: 75, err: 0.12, inv: { poule: 2, trounoir: 1 }, shape: 'clown', color: '#e07ab8', acc: 'nose' },
+  // boss
+  sergent: { name: 'Sergent Bougon', hp: 200, err: 0.1, inv: { triple: 3, gros: 2, repair: 1 }, shape: 'sergent', color: '#6b7f3a', acc: 'helmet', body: 'box', boss: true, big: 1.45 },
+  scorpion: { name: 'Scorpion Ronchon', hp: 220, err: 0.08, inv: { frag: 3, rebond: 3, missile: 1, repair: 1 }, shape: 'scorpion', color: '#c98b2e', acc: 'stinger', boss: true, big: 1.45 },
+  yeti: { name: 'Le Yéti Blindé', hp: 230, err: 0.1, inv: { gros: 3, frag: 2, shield: 1 }, shape: 'yeti', color: '#dfe8f0', acc: 'fur', body: 'box', boss: true, ar: 0.1, big: 1.5 },
+  demolisseur: { name: 'Le Démolisseur', hp: 260, err: 0.08, inv: { gros: 3, foreuse: 3, shield: 1 }, shape: 'demolisseur', color: '#e0a020', acc: 'blade', body: 'box', boss: true, ar: 0.15, big: 1.5 },
+  salamandre: { name: 'La Salamandre', hp: 250, err: 0.07, inv: { napalm: 3, pluie: 1, gros: 2, repair: 1 }, shape: 'salamandre', color: '#e8502e', acc: 'crest', boss: true, big: 1.5 },
+  baron: { name: 'Le Baron Volant', hp: 240, err: 0.06, inv: { missile: 3, triple: 3, trounoir: 1, repair: 1 }, shape: 'baron', color: '#8a4fd8', acc: 'pilot', boss: true, big: 1.45 },
+  martien: { name: 'Le Martien Grincheux', hp: 260, err: 0.05, inv: { laser: 3, pluie: 2, shield: 1 }, shape: 'martien', color: '#6fd36f', acc: 'antennae', boss: true, big: 1.5 },
+  patissier: { name: 'Le Pâtissier Fou', hp: 280, err: 0.05, inv: { poule: 3, frag: 3, rebond: 2, repair: 1 }, shape: 'patissier', color: '#f2b8d8', acc: 'chef', boss: true, big: 1.5 },
+  grincheux: { name: 'Grincheux', hp: 220, err: 0.05, inv: { missile: 2, gros: 2, frag: 2 }, shape: 'grincheux', color: '#4a7fd0', acc: 'crown', boss: true, big: 1.35 },
+  ronchonnot: { name: 'Ronchonnot', hp: 220, err: 0.05, inv: { laser: 2, napalm: 2, triple: 2 }, shape: 'ronchonnot', color: '#e8862e', acc: 'crown', boss: true, big: 1.35 },
+  roi: { name: 'Le Roi Ronchon', hp: 400, err: 0.07, inv: { triple: 3, pluie: 2, gros: 3, missile: 2, shield: 1, repair: 1 }, shape: 'roi', color: '#6a3fa0', acc: 'king', boss: true, ar: 0.1, big: 1.55 }
 };
 
 // Campagne : vous deux contre l'ordinateur

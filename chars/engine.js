@@ -1,7 +1,7 @@
 // Moteur des Chars Râleurs : terrain destructible en grille, physique, résolution d'un tour.
 // Le téléphone du joueur actif calcule tout le tour et l'enregistre (trajectoires + événements),
 // l'autre téléphone se contente de rejouer l'enregistrement : pas de désynchronisation possible.
-import { WW, WH, CELL, GW, GH, WEAPONS, TANKS, ENEMIES, MAPS } from './data.js?v=1796907809';
+import { WW, WH, CELL, GW, GH, WEAPONS, TANKS, ENEMIES, MAPS } from './data.js?v=1796911551';
 
 export const G = 420, SHOT_V = 800, JUMP_V = 500, WIND_A = 100, DT = 1 / 60;
 export const LAVA_Y = WH - 34;
@@ -103,7 +103,7 @@ export function predictPath(ter, map, x, y, vx, vy, wind, frac, noWind, tanks, s
 }
 
 export function aimVector(theta, power, kind, tank) {
-  const v = kind === 'jump' ? JUMP_V * (TANKS[tank.type] ? TANKS[tank.type].jump : 1) * power : SHOT_V * power;
+  const v = kind === 'jump' ? JUMP_V * (tank.jm != null ? tank.jm : (TANKS[tank.type] ? TANKS[tank.type].jump : 1)) * power : SHOT_V * power;
   const a = theta * Math.PI / 180;
   return [Math.cos(a) * v, -Math.sin(a) * v];
 }
@@ -128,7 +128,7 @@ export function simulateTurn(state0, terrain0, action, seed) {
   let pid = 0;
   const track = (id, kind, x, y) => { const t = { id, kind, f0: F(), pts: [[r1(x), r1(y)]] }; tl.tracks.push(t); return t; };
   const self = tanks[action.by];
-  const dmgMul = t => (t && TANKS[t.type] ? TANKS[t.type].dmg : 1);
+  const dmgMul = t => (!t ? 1 : t.dm != null ? t.dm : (TANKS[t.type] ? TANKS[t.type].dmg : 1));
   S.dmgBy = S.dmgBy || {};
 
   const carve = (x, y, r) => {
@@ -141,7 +141,9 @@ export function simulateTurn(state0, terrain0, action, seed) {
 
   const damage = (t, v, owner) => {
     if (!t.alive || v <= 0) return;
+    if (t.ar) v *= 1 - t.ar;
     v = Math.round(v);
+    if (v <= 0) return;
     if (t.shield > 0) { const a = Math.min(t.shield, v); t.shield -= a; v -= a; ev({ e: 'shield', id: t.id, v: t.shield }); }
     if (v <= 0) return;
     t.hp = Math.max(0, t.hp - v);
@@ -285,6 +287,9 @@ export function simulateTurn(state0, terrain0, action, seed) {
   };
 
   // ---- action ----
+  S.tb = S.tb || {};
+  if (action.by) S.tb[action.by] = (S.tb[action.by] || 0) + 1;
+  if (self && action.lock) self.lock = action.lock;
   if (self && self.alive) {
     if (action.item && self.inv && self.inv[action.item] > 0) {
       self.inv[action.item]--;
@@ -437,7 +442,7 @@ export function simulateTurn(state0, terrain0, action, seed) {
     for (let i = 0; i < 4; i++) newProj('rock', WW / 2 + (R() - 0.5) * 50, WH * 0.35, (R() - 0.5) * 540, -320 - R() * 190, 'volcan');
     run();
   }
-  if (turnNo % 3 === 0 && S.crates.length < 3) {
+  if (turnNo % (S.crateEvery || 3) === 0 && S.crates.length < (S.crateMax || 3)) {
     let x = 0;
     for (let k = 0; k < 10; k++) { x = 60 + R() * (WW - 120); if (Object.values(tanks).every(t => !t.alive || Math.abs(t.x - x) > 70)) break; }
     const pool = S.cratePool && S.cratePool.length ? S.cratePool : ['gros', 'triple', 'rebond', 'frag', 'mur', 'repair', 'shield'];
@@ -454,56 +459,21 @@ export function simulateTurn(state0, terrain0, action, seed) {
   const alive = team => Object.values(tanks).filter(t => t.alive && t.team === team).length;
   const a = alive('A'), b = alive('B');
   if (a === 0 || b === 0) { S.over = true; S.winner = a > 0 ? 'A' : b > 0 ? 'B' : 'draw'; }
-  else {
+  else if (S.alt) {
+    // équipes en alternance (campagne solo) : un char de chaque camp à tour de rôle
+    const cur = tanks[S.active], ct = cur ? cur.team : 'B', ot = ct === 'A' ? 'B' : 'A';
+    S.lastOf = S.lastOf || {}; S.lastOf[ct] = S.active;
+    const pick = team => { const l = S.order.filter(id => tanks[id] && tanks[id].team === team); const li = l.indexOf(S.lastOf[team]); for (let i = 1; i <= l.length; i++) { const c = l[(li + i + l.length) % l.length]; if (tanks[c].alive) return c; } return null; };
+    S.active = pick(ot) || pick(ct) || S.active;
+  } else {
     const ord = S.order, idx = ord.indexOf(S.active);
     for (let i = 1; i <= ord.length; i++) { const c = ord[(idx + i) % ord.length]; if (tanks[c] && tanks[c].alive) { S.active = c; break; } }
   }
-  S.wind = Math.round((R() * 2 - 1) * 10) / 10;
+  // auto-réparation au début du tour
+  const nx = tanks[S.active];
+  if (!S.over && nx && nx.alive && nx.rg && nx.hp < nx.max) { nx.hp = Math.min(nx.max, nx.hp + nx.rg); ev({ e: 'heal', id: nx.id, hp: nx.hp }); }
+  S.wind = Math.round((R() * 2 - 1) * 10 * (S.windMul || 1)) / 10;
   S.k = (S.k || 0) + 1;
   tl.len = (step >> 1) + 1;
   return { ops, tl, after: S };
-}
-
-// ---------- IA des chars ennemis ----------
-export function planAI(state, ter, id, seed) {
-  const R = rng(seed);
-  const me = state.tanks[id], map = MAPS[state.map], E = ENEMIES[me.type];
-  const foes = Object.values(state.tanks).filter(t => t.alive && t.team !== me.team);
-  if (!foes.length) return { type: 'shoot', by: id, a: 90, p: 0.3, w: 'obus' };
-  foes.sort((a, b) => (a.hp - b.hp) * 0.5 + (Math.abs(a.x - me.x) - Math.abs(b.x - me.x)) * 0.1);
-  const tg = R() < 0.7 ? foes[0] : foes[Math.floor(R() * foes.length)];
-  const ws = E.weapons;
-  let w = ws[Math.floor(R() * ws.length)];
-  if (w === 'pluie' && R() < 0.4) w = 'obus';
-  const g = G * map.grav, wa = state.wind * WIND_A * map.wind;
-  const sim = (a, p) => {
-    const [bx, by] = barrel(me, a);
-    let [vx, vy] = aimVector(a, p, 'shoot', me);
-    let x = bx, y = by, t = 0;
-    for (let s = 0; s < 60 * 8; s++) {
-      vy += g * DT; vx += wa * DT; t += DT;
-      const n = Math.max(1, Math.ceil(Math.hypot(vx, vy) * DT / 4));
-      for (let k = 0; k < n; k++) {
-        x += vx * DT / n; y += vy * DT / n;
-        if (x < -100 || x > WW + 100 || y > WH + 40) return 1e6;
-        if (t > 0.2 && Math.hypot(tg.x - x, tg.y - 11 - y) < 20) return 0;
-        if (ter.solid(x, y)) {
-          for (const f of foes) if (f.team === tg.team && Math.hypot(f.x - x, f.y - 11 - y) < 22) return 1;
-          const own = Object.values(state.tanks).some(o => o.alive && o.team === me.team && Math.hypot(o.x - x, o.y - 11 - y) < 45);
-          return Math.hypot(tg.x - x, tg.y - 11 - y) + (own ? 400 : 0);
-        }
-      }
-    }
-    return 1e6;
-  };
-  let best = { d: 1e9, a: 90, p: 0.5 };
-  const dir = tg.x > me.x ? 1 : -1;
-  for (let a = 8; a <= 172; a += 3) {
-    if ((dir > 0 && a > 100) || (dir < 0 && a < 80)) continue;
-    for (let p = 0.25; p <= 1.001; p += 0.025) { const d = sim(a, p); if (d < best.d) best = { d, a, p }; }
-  }
-  if (best.d > 160 && R() < 0.5) return { type: 'jump', by: id, a: dir > 0 ? 62 : 118, p: 0.75 };
-  const gauss = () => (R() + R() + R() - 1.5) / 1.5;
-  const err = E.err * (best.d < 30 ? 1 : 0.6);
-  return { type: 'shoot', by: id, a: Math.round((best.a + gauss() * err * 14) * 10) / 10, p: Math.max(0.2, Math.min(1, best.p * (1 + gauss() * err * 0.18))), w };
 }

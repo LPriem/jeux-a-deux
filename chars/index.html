@@ -69,6 +69,32 @@ input.code{text-transform:uppercase;letter-spacing:8px;text-align:center;font-fa
 .mission.on{background:#fff2b8;outline:4px solid var(--sun);outline-offset:-1px}
 .mission.lk{opacity:.5;cursor:default}
 .mission.boss{border-color:#a04ad1}
+/* solo */
+.chaps{display:grid;grid-template-columns:repeat(10,minmax(64px,1fr));gap:6px;overflow-x:auto;padding:2px 2px 6px}
+.chap{border:3px solid var(--ink);border-radius:14px;background:#fff;padding:6px 4px;display:flex;flex-direction:column;align-items:center;box-shadow:0 3px 0 var(--ink);cursor:pointer}
+.chap b{font-family:"Lilita One";font-weight:400;font-size:22px;line-height:1}
+.chap span{font-size:11px;font-weight:900;white-space:nowrap}
+.chap.on{background:var(--sun)}.chap.lk{opacity:.45}
+.lvgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.lv{border:3px solid var(--ink);border-radius:14px;background:#fff;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 var(--ink);cursor:pointer;min-height:58px}
+.lv b{font-family:"Lilita One";font-weight:400;font-size:20px;line-height:1}
+.lv span{color:#c9930a;font-size:13px;letter-spacing:-1px}
+.lv.on{background:#fff2b8;outline:4px solid var(--sun);outline-offset:-1px}
+.lv.boss{border-color:#a04ad1;background:#f3e6ff}.lv.boss.on{background:#ffe9a8}
+.lv.lk{opacity:.45;cursor:default}
+.foes{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.foe{display:flex;flex-direction:column;align-items:center;background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:4px 6px;font-size:12px;line-height:1.2;text-align:center}
+.foe canvas{width:96px;height:44px;border-radius:8px}
+.foe small{opacity:.7}
+.mods{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.mod{background:#ffe3dc;border:2px solid var(--tomato);border-radius:10px;padding:3px 8px;font-size:13px}
+.pick.up .pips{display:flex;gap:4px;margin:4px 0}
+.pick.up .pips i{flex:1;height:8px;border-radius:4px;background:#e6e0ee;border:1.5px solid var(--ink)}
+.pick.up .pips i.f{background:var(--leaf)}
+.obj{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-weight:800;font-size:14px}
+.obj span{opacity:.45}.obj span.ok{opacity:1;color:#2e7d1e}
+.pause{pointer-events:auto;border:2.5px solid var(--ink);border-radius:10px;background:rgba(255,247,232,.92);font-weight:900;font-size:12px;padding:2px 10px;margin-top:2px}
+.pause[hidden]{display:none}
 /* jeu */
 #s-game{padding:0;overflow:hidden;background:#000}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -133,17 +159,19 @@ input.code{text-transform:uppercase;letter-spacing:8px;text-align:center;font-fa
       <div class="sep">ou</div>
       <div class="row"><input id="joincode" class="field code" maxlength="4" autocomplete="off" placeholder="CODE"><button class="btn alt" id="b-join" style="flex:0 0 42%">Rejoindre</button></div>
     </div>
+    <button class="btn sun" id="b-solo">Campagne solo · 100 niveaux</button>
     <a href="../" class="btn ghost" style="text-decoration:none;color:#fff;border-color:#fff">Retour aux jeux</a>
   </div>
 </section>
 <section id="s-lobby" class="screen"><div class="wrap" id="lobby" style="max-width:520px"></div></section>
 <section id="s-menu" class="screen"><div class="wrap" id="menu"></div></section>
+<section id="s-solo" class="screen"><div class="wrap" id="solo"></div></section>
 <section id="s-end" class="screen"><div class="wrap" id="end" style="max-width:560px"></div></section>
 <section id="s-game" class="screen">
   <canvas id="cv"></canvas>
   <div class="hud">
     <div class="side" id="h-left"></div>
-    <div class="mid"><div class="turn" id="h-turn">…</div><div class="wind" id="h-wind">Vent</div><div class="score" id="h-score"></div></div>
+    <div class="mid"><div class="turn" id="h-turn">…</div><div class="wind" id="h-wind">Vent</div><div class="score" id="h-score"></div><button class="pause" id="pause" hidden aria-label="Pause">❚❚ Pause</button></div>
     <div class="side r" id="h-right"></div>
   </div>
   <div class="ctrl" id="ctrl" hidden>
@@ -154,9 +182,10 @@ input.code{text-transform:uppercase;letter-spacing:8px;text-align:center;font-fa
   </div>
   <div class="drawer" id="drawer" hidden><div class="dpanel" id="dpanel"></div></div>
   <div class="overlay" id="ov" hidden></div>
+  <div class="drawer" id="pmenu" hidden style="align-items:center"></div>
 </section>
 <div class="rotate" id="rotate"><svg viewBox="0 0 60 100"><rect x="5" y="5" width="50" height="90" rx="10" fill="none" stroke="#fff" stroke-width="5"/><circle cx="30" cy="84" r="4" fill="#fff"/></svg>Tourne ton téléphone à l'horizontale</div>
 <div class="toast" id="toast"></div>
-<script type="module" src="game.js?v=1796907809"></script>
+<script type="module" src="game.js?v=1796911551"></script>
 </body>
 </html>

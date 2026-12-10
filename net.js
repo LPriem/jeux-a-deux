@@ -129,6 +129,37 @@ function createLocalNet(root) {
   };
 }
 
+// Réseau imaginaire en mémoire : pour jouer seul, sans connexion
+export function createMemNet() {
+  let tree = {};
+  const listeners = [];
+  const clone = v => (v == null || (typeof v === 'object' && !Object.keys(v).length) ? null : JSON.parse(JSON.stringify(v)));
+  const getAt = p => { if (!p) return tree; let o = tree; for (const k of p.split('/')) { if (o == null || typeof o !== 'object') return null; o = o[k]; } return o === undefined ? null : o; };
+  const setAt = (p, v) => {
+    if (!p) { tree = clone(v) || {}; return; }
+    const ks = p.split('/'); let o = tree;
+    for (let i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null || typeof o[ks[i]] !== 'object') o[ks[i]] = {}; o = o[ks[i]]; }
+    const last = ks[ks.length - 1];
+    if (v === null || v === undefined) delete o[last]; else o[last] = clone(v);
+  };
+  const fire = l => { const s = JSON.stringify(getAt(l.path) ?? null); if (s !== l.last) { l.last = s; l.cb(JSON.parse(s)); } };
+  const commit = ops => { ops.forEach(([p, v]) => setAt(p, v)); setTimeout(() => listeners.slice().forEach(fire), 0); };
+  const t0 = Date.now();
+  return {
+    now: () => Date.now(),
+    set: async (p, v) => commit([[p, v]]),
+    update: async (p, o) => commit(Object.keys(o).map(k => [p ? p + '/' + k : k, o[k]])),
+    remove: async p => commit([[p, null]]),
+    get: async p => clone(getAt(p)),
+    on: (p, cb) => { const l = { path: p, cb, last: undefined }; listeners.push(l); setTimeout(() => fire(l), 0); return () => { const i = listeners.indexOf(l); if (i >= 0) listeners.splice(i, 1); }; },
+    onDisconnectSet: () => Promise.resolve(),
+    txn: async (p, fn) => { const nv = fn(clone(getAt(p))); if (nv === undefined) return { committed: false, value: clone(getAt(p)) }; commit([[p, nv]]); return { committed: true, value: clone(nv) }; },
+    onConn: cb => cb(true),
+    close: () => { listeners.length = 0; },
+    mem: true, t0
+  };
+}
+
 // Identité persistante du joueur sur cet appareil
 export function deviceId() {
   try {
